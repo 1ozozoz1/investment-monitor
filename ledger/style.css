@@ -1,0 +1,203 @@
+/* Life Ledger · v3 全站统一邮票风（参考图1/图7）
+   宝蓝大底 + 米白邮票纸（打孔边）+ 亮黄/粉/绿/青点缀 + 等宽字排版 + 邮戳装饰 */
+:root{
+  --blue:#2b3cd8; --blue-deep:#1e2aa6; --yellow:#ffd93b; --cream:#f4f0e2; --cream-2:#fffef9;
+  --ink:#1a1c22; --pink:#f23d8f; --green:#2f9e5b; --teal:#7fd6c2; --red:#e8442e; --orange:#e8501f;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--blue);color:var(--cream);
+  font-family:"Inter","Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.app{max-width:720px;margin:0 auto;min-height:100dvh;padding:22px 20px 60px;position:relative}
+
+/* ── 邮票纸卡片（米白 + 上下缘打孔 + 内圈虚线框）── */
+.stamp-card{background:var(--cream);color:var(--ink);border-radius:4px;position:relative;
+  box-shadow:0 4px 14px rgba(10,14,60,.35)}
+.stamp-card::before,.stamp-card::after{content:"";position:absolute;left:0;right:0;height:9px;
+  background:radial-gradient(circle 3.6px,var(--blue) 3px,transparent 3.8px) 4px 0/13px 9px repeat-x;pointer-events:none}
+.stamp-card::before{top:-4px}
+.stamp-card::after{bottom:-4px}
+.stamp-card>*{position:relative;z-index:1}
+
+/* ── 顶栏与导航 ── */
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{text-decoration:none;color:rgba(244,240,226,.8);font:750 11px var(--mono);letter-spacing:.16em}
+.brand span{display:block;color:var(--cream);font-size:30px;font-weight:900;letter-spacing:-.02em;margin-top:7px;font-family:inherit}
+.icon-button{width:42px;height:42px;border-radius:50%;background:rgba(244,240,226,.16);font-size:20px;display:grid;place-items:center;color:var(--cream)}
+.main-nav{display:flex;gap:3px;margin:20px 0 6px;padding:5px;border-radius:19px;background:var(--blue-deep);width:max-content;max-width:100%;overflow:auto}
+.main-nav button{min-width:84px;padding:11px 13px;border-radius:15px;font:700 12.5px var(--mono);color:#9fadf0;white-space:nowrap;letter-spacing:.04em}
+.main-nav button.active{background:var(--yellow);color:var(--blue-deep)}
+
+/* ── 通用版式 ── */
+.eyebrow{font:750 11px var(--mono);letter-spacing:.14em;color:var(--yellow)}
+.page-title{margin:7px 0 4px;font-size:32px;font-weight:900;letter-spacing:-.02em;line-height:1.12;color:var(--cream)}
+.subtitle{margin:0 0 18px;color:rgba(244,240,226,.75);font-size:13px;line-height:1.6}
+.summary-stamp{padding:20px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:10px 0 18px}
+.summary-stamp small{display:block;font:600 12px var(--mono);color:#7d7f74;margin-bottom:5px}
+.summary-stamp strong{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.summary-stamp em{font-style:normal;font-size:14px}
+.muted{color:rgba(244,240,226,.72);font-size:12.5px;line-height:1.6}
+.muted b{color:var(--cream)}
+.empty-note{color:var(--ink);font-size:13px;padding:16px 18px;background:var(--cream)}
+.stamp-card.empty-note{margin-top:0}
+.strip-hint{margin:8px 2px 0}
+
+/* ── 月份工具条 ── */
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 6px}
+.month-group{display:flex;align-items:center;gap:6px}
+.month-group button{width:34px;height:34px;border-radius:50%;background:rgba(244,240,226,.16);font-size:18px;line-height:1;color:var(--cream)}
+.month-title{font:800 15px var(--mono);min-width:104px;text-align:center;color:var(--cream)}
+.today-button{min-width:52px;height:33px;padding:0 12px;border-radius:14px;background:var(--yellow);color:var(--blue-deep);font:800 12px var(--mono)}
+
+/* ── 横向 10 天时间轴 ── */
+.days-stamp{background:var(--blue-deep);border-radius:18px;padding:12px 6px 10px;margin:6px 0 4px;display:flex;align-items:stretch;gap:2px}
+.days-strip{flex:1;display:flex;overflow-x:auto;position:relative;scrollbar-width:none;gap:4px;padding:2px 0}
+.days-strip::-webkit-scrollbar{display:none}
+.day-node{flex:1;min-width:48px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:7px 2px 6px;position:relative;z-index:1;color:var(--cream);border-radius:12px;
+  background:rgba(244,240,226,.07);border:1.5px solid transparent;transition:background .15s}
+.day-node .dw{font:700 9.5px var(--mono);color:#9fadf0}
+.day-node .dn{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  font:800 14px var(--mono);background:rgba(244,240,226,.14);border:2px solid transparent}
+.day-node .amt{font:700 9.5px var(--mono);color:var(--yellow);min-height:12px}
+.day-node .has-dot{position:absolute;top:5px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--pink)}
+.day-node.is-today .dn{border-color:var(--pink)}
+.day-node.active{background:rgba(255,217,59,.16);border-color:rgba(255,217,59,.55)}
+.day-node.active .dw{color:var(--yellow)}
+.day-node.active .dn{background:var(--yellow);color:var(--blue-deep)}
+.day-node.active .amt{color:var(--cream);font-weight:800}
+.strip-arrow{flex:none;width:20px;align-self:stretch;border:none;background:transparent;color:#9fadf0;font:700 18px var(--mono);cursor:pointer;padding:0;border-radius:8px}
+.strip-arrow:hover:not(:disabled){background:rgba(244,240,226,.12)}
+.strip-arrow:disabled{opacity:.25;cursor:default}
+.day-detail{scroll-margin-top:12px}
+
+/* ── 垂直时间轴（图4：胶囊 + 彩色连线 + 邮票纸卡）── */
+.day-detail{margin-top:20px}
+.day-detail-head{display:flex;align-items:baseline;justify-content:space-between}
+.day-detail-head h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em;color:var(--cream)}
+.day-detail-head strong{font:800 19px var(--mono);color:var(--yellow)}
+.vt{margin-top:16px}
+.vt-item{display:grid;grid-template-columns:64px 26px 1fr;gap:0 6px}
+.vt-when{grid-row:1;margin-top:16px;height:fit-content;padding:5px 3px;border-radius:13px;background:#dfe6fb;
+  color:var(--blue-deep);font:800 10px var(--mono);text-align:center;letter-spacing:.02em;z-index:1;align-self:start}
+.vt-rail{grid-row:1;position:relative}
+.vt-rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4.5px;margin-left:-2.25px;
+  background:var(--c,#9fadf0);border-radius:3px}
+.vt-item:first-child .vt-rail::before{top:24px}
+.vt-item:last-child .vt-rail::before{bottom:calc(100% - 26px)}
+.vt-item:first-child:last-child .vt-rail::before{display:none}
+.vt-dot{position:absolute;left:50%;top:18px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;
+  background:var(--c,#9fadf0);border:3px solid var(--blue);box-shadow:0 0 0 2px var(--c,#9fadf0);z-index:1}
+.vt-card{grid-row:1;display:flex;gap:12px;align-items:center;padding:13px 14px;margin:6px 0 16px;min-width:0}
+.vt-card::before,.vt-card::after{height:7px;background:radial-gradient(circle 3px,var(--blue) 2.5px,transparent 3.2px) 3px 0/11px 7px repeat-x}
+.vt-card::before{top:-3px}
+.vt-card::after{bottom:-3px}
+.vt-card .ic{width:36px;height:36px;flex:none}
+.vt-body{flex:1;min-width:0}
+.vt-title{display:block;font-weight:700;font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vt-meta{display:block;color:#7d7f74;font:500 11px var(--mono);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-amount{font:800 13.5px var(--mono);color:var(--red);white-space:nowrap}
+.vt-amount.act{color:#9a9c94;font-size:11px;font-weight:700}
+
+/* ── Archives 文件夹 ── */
+.archive-search{width:100%;padding:13px 18px;border-radius:14px;border:2px solid rgba(244,240,226,.35);background:rgba(244,240,226,.12);color:var(--cream);margin:4px 0 16px;font-size:14px}
+.archive-search::placeholder{color:rgba(244,240,226,.5)}
+.archive-tabs{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.archive-tabs button{padding:8px 14px;border-radius:12px;background:var(--blue-deep);color:#9fadf0;font:700 12px var(--mono)}
+.archive-tabs button.active{background:var(--yellow);color:var(--blue-deep)}
+.folders{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.folder-wrap{min-width:0}
+.folder-tile{width:100%;text-align:left;border-radius:18px;padding:0}
+.folder-tile .folder-art{width:100%;height:auto;filter:drop-shadow(0 3px 5px rgba(10,14,60,.4))}
+.folder-tag{display:inline-block;margin:6px 0 0 4px;padding:4px 10px;border-radius:8px;border:1.6px solid var(--ink);
+  font:800 10px var(--mono);letter-spacing:.1em;background:var(--cream);color:var(--ink)}
+.folder-name{display:block;margin:7px 0 2px;font-size:15px;font-weight:800;color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-wrap small{color:rgba(244,240,226,.65);font:600 11px var(--mono)}
+.folders-starter{margin-top:22px}
+.add-archive{margin:22px auto 0;display:flex;align-items:center;gap:8px;padding:13px 26px;border-radius:14px;
+  background:var(--yellow);color:var(--blue-deep);font-weight:800;font-size:14px}
+.back{margin-bottom:12px;color:var(--cream);font-weight:700;font-size:13.5px}
+
+/* ── Analytics ── */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
+.metric{padding:14px 10px;text-align:center}
+.metric small{display:block;font:600 10.5px var(--mono);color:#7d7f74;margin-bottom:6px}
+.metric strong{font-size:14.5px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+.chart-card{padding:18px 16px 20px;margin-bottom:16px}
+.chart-card h2{margin:0 0 12px;font-size:16px;font-weight:900;color:var(--ink)}
+.chart-card .muted{color:#7d7f74}
+.chart-card progress{width:100%;height:12px;border:0;border-radius:8px;overflow:hidden;accent-color:var(--blue)}
+.chart-card progress::-webkit-progress-bar{background:#e6e2d2;border-radius:8px}
+.chart-card progress::-webkit-progress-value{background:var(--blue);border-radius:8px}
+.line-wrap,.pie-wrap,.rose-wrap,.bars-wrap{display:flex;justify-content:center;margin:6px 0 10px}
+.line-wrap svg,.pie-wrap svg,.bars-wrap svg{width:100%;height:auto}
+.cat-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:8px}
+.cat-legend span{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink)}
+.cat-legend i{width:12px;height:12px;border-radius:4px;flex:none}
+.cat-legend b{margin-left:auto;font:650 12px var(--mono);color:#5a5c56}
+
+/* ── 图标一览 ── */
+.icon-sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin-top:6px}
+.icon-sheet span{display:flex;flex-direction:column;align-items:center;gap:5px}
+.icon-sheet .ic{width:38px;height:38px}
+.icon-sheet em{font-style:normal;font-size:10.5px;color:#7d7f74}
+
+/* ── 邮戳装饰 ── */
+.postmark{display:block;width:112px;height:58px;margin:10px 0 8px auto;opacity:.85;pointer-events:none}
+
+/* ── 设置弹窗 ── */
+dialog{border:0;border-radius:6px;background:var(--cream);color:var(--ink);padding:22px;max-width:340px;width:calc(100% - 40px)}
+dialog::backdrop{background:rgba(10,14,60,.55)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h2{margin:0;font-size:19px;font-weight:900}
+dialog label{display:block;font-size:13px;color:#5a5c56;margin:10px 0 6px}
+dialog input[type=number]{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #d8d4c2;background:#fff;font-size:15px;font-family:var(--mono)}
+dialog hr{border:0;border-top:1.5px dashed #d8d4c2;margin:16px 0}
+dialog .primary,dialog #export{display:block;width:100%;padding:12px;border-radius:12px;font-weight:800;margin:8px 0}
+dialog .primary{background:var(--blue);color:var(--cream)}
+dialog #export{background:#e9e5d5;color:var(--ink)}
+#sync{position:fixed;left:0;right:0;bottom:0;text-align:center;font:600 11px var(--mono);color:#9fadf0;padding:8px 0 10px;background:linear-gradient(transparent,var(--blue) 40%);pointer-events:none}
+
+/* 手机宽度微调 */
+@media(max-width:430px){
+  .app{padding:18px 14px 56px}
+  .page-title{font-size:28px}
+  .summary-stamp strong{font-size:21px}
+  .metrics{gap:8px}
+  .folders{gap:14px 11px}
+  .vt-card{padding:12px 12px}
+  .vt-card .ic{width:32px;height:32px}
+}
+
+/* ── 安装到手机桌面引导条 ── */
+.install-bar{position:fixed;left:12px;right:12px;bottom:14px;z-index:60;display:none;align-items:center;gap:10px;
+  background:#fffef9;border:2px solid #1a1c22;border-radius:14px;padding:10px 12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.30);font-size:12.5px;font-weight:650;color:#1a1c22;line-height:1.45}
+.install-bar.show{display:flex}
+.install-bar .ib-text{flex:1}
+.install-bar .ib-btn{flex-shrink:0;background:#2b3cd8;color:#fffef9;border:0;border-radius:9px;
+  padding:7px 14px;font-size:12.5px;font-weight:750;font-family:inherit;cursor:pointer}
+.install-bar .ib-x{flex-shrink:0;background:none;border:0;font-size:14px;color:#8b8d85;cursor:pointer;padding:2px 4px}
+
+/* ── 解锁屏 ── */
+.lock-screen{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:#2b3cd8;background-image:radial-gradient(circle at 20% 12%,rgba(255,255,255,.10),transparent 42%)}
+.lock-card{width:100%;max-width:340px;text-align:center;padding:26px 22px 20px}
+.lock-card .lock-mark{width:62px;height:62px;display:block;margin:0 auto 12px}
+.lock-card h1{font-size:22px;font-weight:800;letter-spacing:.04em;margin:0 0 6px;color:#1a1c22}
+.lock-card p{font-size:12.5px;color:#5a5c56;margin:0 0 14px;line-height:1.55}
+.lock-card input{width:100%;padding:11px 12px;border:2px solid #1a1c22;border-radius:10px;
+  background:#fffef9;font-size:15px;font-family:ui-monospace,Consolas,monospace;text-align:center;letter-spacing:.12em}
+.lock-card button.primary{width:100%;margin-top:12px}
+.lock-card.busy{opacity:.7;pointer-events:none}
+.lock-err{min-height:18px;font-size:12px;color:#e8442e;font-weight:650;margin:8px 0 4px}
+.lock-card small{display:block;font-size:10.5px;color:#8b8d85;line-height:1.5;margin-top:6px}
+#preferences h3{font-size:13px;font-weight:750;margin:0 0 8px;color:#1a1c22}
+
+/* 收入 / 退款 */
+.vt-amount.income { color: #1f8a4c; }
+.vt-amount.refund { color: #6b7370; }

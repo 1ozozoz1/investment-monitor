@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b3cd8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life Ledger">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="edit.css">
+<title>Life Ledger · 我的生活</title>
+</head>
+<body>
+<!-- 默认不显示：打开即用，不再要求输入密码。仅当本机账本用的是旧的自定密码时，才作为兜底出现一次 -->
+<div id="lockScreen" class="lock-screen" style="display:none">
+  <form id="lockForm" class="lock-card stamp-card" autocomplete="off">
+    <svg class="lock-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="10" y="10" width="44" height="44" rx="9" fill="#f4f0e2"/>
+      <circle cx="17" cy="17" r="3" fill="#2b3cd8"/><circle cx="31" cy="17" r="3" fill="#2b3cd8"/>
+      <circle cx="45" cy="17" r="3" fill="#2b3cd8"/><circle cx="17" cy="31" r="3" fill="#2b3cd8"/>
+      <circle cx="17" cy="45" r="3" fill="#2b3cd8"/><circle cx="31" cy="45" r="3" fill="#2b3cd8"/>
+      <circle cx="45" cy="31" r="3" fill="#2b3cd8"/><circle cx="45" cy="45" r="3" fill="#2b3cd8"/>
+      <rect x="24" y="26" width="16" height="13" rx="2.5" fill="none" stroke="#1a1c22" stroke-width="3"/>
+      <path d="M28 26v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#1a1c22" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <h1>Life Ledger</h1>
+    <p>这本账是加密的，请输入密码解锁。</p>
+    <input id="lockPw" type="password" placeholder="密码" autocomplete="current-password" required>
+    <button type="submit" class="primary">解锁</button>
+    <p id="lockErr" class="lock-err" role="alert"></p>
+    <small>密码不会上传，也不会保存在任何文件里。忘记密码无法找回，明文备份始终保存在你电脑的 data/ledger.json。</small>
+  </form>
+</div>
+<div class="app">
+  <header class="top">
+    <a href="#calendar" class="brand" id="brand">LIFE LEDGER<span>我的生活</span></a>
+    <button id="settings" class="icon-button" aria-label="设置与数据">⋯</button>
+  </header>
+  <nav class="main-nav" aria-label="主导航">
+    <button data-view="calendar">时间轴</button>
+    <button data-view="daily">每日记录</button>
+    <button data-view="archives">Archives</button>
+    <button data-view="analytics">Analytics</button>
+  </nav>
+  <main><section id="content"></section></main>
+  <div id="sync" role="status"></div>
+</div>
+<dialog id="preferences">
+  <div class="modal-head"><h2>设置与数据</h2><button id="closeSettings" class="icon-button" aria-label="关闭">✕</button></div>
+  <label>每日餐饮预算 · ¥<input id="budget" type="number" min="1" max="999999" step="1"></label>
+  <button id="saveBudget" class="primary">保存预算</button>
+  <hr>
+  <button id="export">导出完整备份 JSON</button>
+  <p class="muted">账本已加密保存在本机，当前收录 137 条真实记录；可新增、编辑、删除记录，档案支持自建与多关联。尚未连接云端，数据只存在这台设备。</p>
+</dialog>
+
+<!-- 记录编辑：字段与校验器严格对应 -->
+<dialog id="recordEditor" aria-labelledby="recordHeading">
+  <div class="modal-head"><h2 id="recordHeading">一笔生活</h2><button class="icon-button" data-act="close-dialog" aria-label="关闭">✕</button></div>
+  <form id="recordForm">
+    <input type="hidden" name="id">
+    <label>记录类型
+      <select name="kind"><option value="expense">一笔消费</option><option value="activity">生活事件</option></select>
+    </label>
+    <label>名称<input name="title" required maxlength="100" placeholder="一顿晚饭、一次出游"></label>
+    <div id="recordAmount"><label>金额 · ¥<input name="amount" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" required></label></div>
+    <label>消费分类
+      <select name="category"><option>餐饮</option><option>交通</option><option>购物</option><option>居家</option><option>娱乐</option><option>旅行</option><option>学习资料</option><option>其他</option></select>
+    </label>
+    <div id="recordIcon" hidden><label>生活图标
+      <select name="icon">
+        <option value="0">在家</option><option value="1">工作</option><option value="2">咖啡</option>
+        <option value="3">晴天出游</option><option value="4">飞行</option><option value="5">拍照</option>
+        <option value="6">旅行</option><option value="7">外出</option><option value="8">朋友相聚</option>
+        <option value="9">聚餐</option><option value="10">自然</option><option value="11">购物</option>
+        <option value="12">阅读</option><option value="13">特别的日子</option><option value="14">看电影</option>
+        <option value="15">其他</option>
+      </select>
+    </label></div>
+    <label>日期与时间<input name="time" type="datetime-local" required></label>
+    <label class="check"><input name="timeUnknown" type="checkbox"><span>具体时间未记录</span></label>
+    <label>地点<input name="place" maxlength="100" placeholder="店名 / 城市"></label>
+    <label>关联事件<input name="event" maxlength="100"></label>
+    <label>关联旅行<input name="trip" maxlength="100"></label>
+    <label>备注<textarea name="note" maxlength="2000" rows="2"></textarea></label>
+    <fieldset class="archive-picker"><legend>归入档案</legend><div id="archiveChoices"></div></fieldset>
+    <p id="recordError" class="form-error" role="alert"></p>
+    <div class="modal-actions">
+      <button type="submit" class="primary">保存</button>
+      <button type="button" id="recordDelete" class="danger">删除</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 档案编辑 -->
+<dialog id="archiveEditor" aria-labelledby="archiveHeading">
+  <div class="modal-head"><h2 id="archiveHeading">档案</h2><button class="icon-button" data-act="close-dialog" aria-label="关闭">✕</button></div>
+  <form id="archiveForm">
+    <input type="hidden" name="id">
+    <label>名称<input name="name" required maxlength="100" placeholder="京都赏枫、每周三的瑜伽"></label>
+    <label>类型
+      <select name="type"><option value="trip">旅行专题</option><option value="place">常去地点</option><option value="event">特别事件</option></select>
+    </label>
+    <div class="date-pair">
+      <label>开始日期<input name="startDate" type="date"></label>
+      <label>结束日期<input name="endDate" type="date"></label>
+    </div>
+    <label>预算 · ¥<input name="budget" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" value="0"></label>
+    <p id="archiveError" class="form-error" role="alert"></p>
+    <div class="modal-actions">
+      <button type="submit" class="primary">保存</button>
+      <button type="button" id="archiveDelete" class="danger">删除</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 回收站 -->
+<dialog id="recycleEditor" aria-labelledby="recycleHeading">
+  <div class="modal-head"><h2 id="recycleHeading">回收站</h2><button class="icon-button" data-act="close-dialog" aria-label="关闭">✕</button></div>
+  <div id="recycleItems"></div>
+</dialog>
+<p id="editError" class="form-error" role="alert"></p>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>

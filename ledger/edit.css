@@ -1,0 +1,69 @@
+/* 编辑功能的邮票风表单（配 index.html 里的三个对话框） */
+
+dialog{max-height:88vh;overflow:auto}
+dialog input:not([type=number]):not([type=checkbox]):not([type=date]):not([type=datetime-local]),
+dialog select,
+dialog textarea{
+  width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid #d8d4c2;background:#fff;
+  font-size:15px;color:var(--ink);box-sizing:border-box}
+dialog textarea{resize:vertical;font-family:inherit}
+dialog input[type=datetime-local],
+dialog input[type=date]{
+  width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid #d8d4c2;background:#fff;
+  font-size:14px;font-family:var(--mono);box-sizing:border-box}
+dialog input:focus,dialog select:focus,dialog textarea:focus{
+  outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+
+.form-error{min-height:16px;font-size:12.5px;color:#d0342c;font-weight:650;margin:8px 0 0}
+#editError{position:fixed;left:12px;right:12px;bottom:78px;z-index:120;margin:0;text-align:center;
+  background:var(--cream);border:2px solid #d0342c;border-radius:12px;padding:10px;display:none}
+#editError:not(:empty){display:block}
+
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#5a5c56}
+.check input{width:18px;height:18px;accent-color:var(--blue);flex-shrink:0}
+
+.date-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.archive-picker{border:1.5px dashed #d8d4c2;border-radius:12px;padding:10px 12px 12px;margin:14px 0 4px}
+.archive-picker legend{font-size:12.5px;font-weight:750;color:#5a5c56;padding:0 6px}
+.archive-picker .check{font-size:14px;color:var(--ink);padding:6px 0}
+
+.modal-actions{display:flex;gap:10px;margin-top:14px}
+.modal-actions button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:14px}
+.modal-actions .primary{background:var(--blue);color:var(--cream);margin:0}
+.modal-actions .danger{background:#f4ded9;color:#b5321f}
+
+.recycle-item{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;margin:8px 0;border:1.5px solid #d8d4c2;border-radius:10px;background:#fff;
+  font-size:13.5px;font-weight:650}
+.recycle-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recycle-item button{flex-shrink:0;background:var(--blue);color:var(--cream);
+  padding:7px 13px;border-radius:9px;font-size:12.5px;font-weight:750}
+
+/* 工具条上的「记一笔」 */
+.add-btn{flex-shrink:0;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);
+  border-radius:13px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap}
+
+/* 卡片可点击编辑的提示 */
+.vt-card{position:relative;cursor:pointer}
+.vt-edit{position:absolute;top:7px;right:9px;font-size:12px;color:#a3a59c;opacity:0;transition:opacity .15s}
+.vt-card:hover .vt-edit{opacity:1}
+
+/* 文件夹上的编辑角标 */
+.folder-wrap{position:relative}
+.folder-edit{position:absolute;top:2px;right:6px;z-index:3;background:var(--cream);
+  border:1.5px solid var(--ink);border-radius:50%;width:26px;height:26px;
+  font-size:12px;line-height:1;display:grid;place-items:center}
+
+.edit-entry,
+.add-archive.ghost{display:block;width:100%;margin:10px 0;padding:12px;border-radius:12px;
+  font-weight:800;font-size:14px}
+.edit-entry{background:#e9e5d5;color:var(--ink)}
+.add-archive.ghost{background:transparent;border:2px dashed #9fb0e8;color:#cfd6f5}
+
+.archive-note{font-size:12.5px;color:#cfd6f5;font-weight:650;margin:8px 0 0}
+
+@media (max-width:390px){
+  .add-btn{padding:8px 11px;font-size:12px}
+  .date-pair{grid-template-columns:1fr}
+}

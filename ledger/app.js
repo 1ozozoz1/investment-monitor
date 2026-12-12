@@ -569,10 +569,10 @@ async function pullOnce() { }
 // ── 免密启动 ──
 // 账本数据仍以 AES-GCM 加密存在本机（别人直接翻 localStorage 看不到明文），
 // 但打开即用，不再要求输入密码。
-// 云端公开版：密码绝不写进源码。只从链接片段 #密码 读取（自用链接，勿外传），
-// 或用本次会话已输入的密码；两者都没有就弹解锁屏，别人打开根链接解不开账本。
+// 云端公开版：密码绝不写进源码。优先从链接片段 #密码 读取，否则用本机上次记住的密码。
+// 第一次成功解锁后会把密码记在本机（localStorage），之后从主屏幕打开直接进、不用再输。
 let AUTO_PASSWORD = (location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '')
-                    || sessionStorage.getItem('life-ledger-pw') || '';
+                    || localStorage.getItem('life-ledger-pw') || '';
 
 async function startUp() {
   try {
@@ -586,6 +586,7 @@ async function startUp() {
         localImport = await decryptPayload(k, CLOUD_SNAPSHOT);
       } catch (e) { console.warn('云端快照解密失败，改用本机账本', e); }
       if (await unlock(AUTO_PASSWORD)) {
+        try { localStorage.setItem('life-ledger-pw', AUTO_PASSWORD); } catch (e) { }  // 永久记住，打开即进
         const s = $('#lockScreen'); if (s) s.remove();
         afterUnlock();
         return;
@@ -632,7 +633,7 @@ function setupLock(notice) {
       } catch (e) { console.warn('云端快照解密失败，用本机账本', e); }
       if (await unlock(pw)) {
         AUTO_PASSWORD = pw;
-        sessionStorage.setItem('life-ledger-pw', pw);
+        try { localStorage.setItem('life-ledger-pw', pw); } catch (e) { }  // 永久记住，以后打开免输
         await switchToPasswordless();
         screen.remove(); afterUnlock();
       }

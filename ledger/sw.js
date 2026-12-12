@@ -1,4 +1,4 @@
-const CACHE = 'life-ledger-cloud-2e5b7437ad';
+const CACHE = 'life-ledger-cloud-4780b34edf';
 const ASSETS = [
   './',
   './index.html',

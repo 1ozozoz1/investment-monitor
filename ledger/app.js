@@ -94,6 +94,17 @@ function boot(snapshot, seedRecords) {
           if (!Object.hasOwn(snapshot.entities[type], id)) snapshot.entities[type][id] = row;
         }
       }
+      if (snapshot.entities.record && localImport.entities.record) {
+        for (const [id, row] of Object.entries(localImport.entities.record)) {
+          const local = snapshot.entities.record[id];
+          if (local && Array.isArray(row.archiveIds)) {
+            const set = new Set(Array.isArray(local.archiveIds) ? local.archiveIds : []);
+            let changed = false;
+            for (const a of row.archiveIds) if (!set.has(a)) { set.add(a); changed = true; }
+            if (changed) local.archiveIds = [...set];
+          }
+        }
+      }
     }
   }
   // 退款/撤销的记录：服务器已物理删除，本机加密账本也一并抹掉（刷新即生效，无需 F12）

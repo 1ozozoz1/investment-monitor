@@ -93,6 +93,58 @@ export function mountEditor({ storageKey, storage, rawInitial, onChange, getDate
   }
 
   $('#recordForm').elements.kind.onchange = updateKind;
+
+  // ── 智能粘贴：在「名称」栏粘贴 WorkBuddy 整理的一整段，自动填满整张表单 ──
+  // 格式：名称｜金额｜分类｜时间｜备注｜地点（｜为分隔符，字段可缺，顺序固定）
+  // 只在检测到分隔符时才拦截，正常输入一个名字不受影响。界面不加任何按钮/盒子。
+  const PASTE_CATS = ['餐饮', '交通', '购物', '居家', '娱乐', '旅行', '学习资料', '其他'];
+  function normalizeNoteTime(s) {
+    s = String(s).trim().replace(/\//g, '-');
+    let date;
+    const ymd = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (ymd) date = `${ymd[1]}-${String(ymd[2]).padStart(2, '0')}-${String(ymd[3]).padStart(2, '0')}`;
+    else {
+      const md = s.match(/(\d{1,2})-(\d{1,2})/);
+      date = md
+        ? `${new Date().getFullYear()}-${String(md[1]).padStart(2, '0')}-${String(md[2]).padStart(2, '0')}`
+        : new Date().toISOString().slice(0, 10);
+    }
+    const tm = s.match(/(\d{1,2}):(\d{2})/);
+    const time = tm ? `${String(tm[1]).padStart(2, '0')}:${tm[2]}` : '12:00';
+    return `${date}T${time}`;
+  }
+  function smartPaste(text) {
+    const parts = String(text || '').split(/[｜|]/).map(s => s.trim());
+    if (parts.length < 2) return false;                 // 无分隔符 → 当普通名称，不拦截
+    const f = $('#recordForm').elements;
+    const [name, amount, category, when, note, place] = parts;
+    if (name) f.title.value = name;
+    if (amount) {
+      const num = Number(String(amount).replace(/[^\d.]/g, ''));
+      if (Number.isFinite(num) && num >= 0) f.amount.value = String(num);
+    }
+    if (category) {
+      const cat = PASTE_CATS.find(c => c === category)
+               || PASTE_CATS.find(c => category.includes(c)) || '其他';
+      f.category.value = cat;
+    }
+    if (when) {
+      if (/^(未记录|未知|不详|-|无)$/.test(when)) f.timeUnknown.checked = true;
+      else { const t = normalizeNoteTime(when); if (t) { f.time.value = t; f.timeUnknown.checked = false; } }
+    }
+    if (note) f.note.value = note;
+    if (place) f.place.value = place;
+    updateKind();
+    return true;
+  }
+  const titleEl = $('#recordForm').elements.title;
+  titleEl.addEventListener('paste', e => {
+    const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+    if (text.includes('｜') || text.includes('|')) {
+      e.preventDefault();
+      smartPaste(text);
+    }
+  });
   $('#recordForm').onsubmit = e => {
     e.preventDefault();
     const f = e.target.elements;
